@@ -17,7 +17,7 @@ type MediaItem = {
 const initialItems: MediaItem[] = [
   {
     id: "mr-robot",
-    title: "r. Robot",
+    title: "Mr. Robot",
     type: "Series",
     year: "2015",
     poster: "https://placehold.co/400x600/0B1528/38BDF8?text=Mr.+Robot",
