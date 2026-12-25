@@ -6,7 +6,7 @@ import Link from "next/link";
 type MediaItem = {
   id: string;
   title: string;
-  type: "Sries" | "Movie";
+  type: "Series" | "Movie";
   year: string;
   poster: string;
   rating: number;
@@ -17,7 +17,7 @@ type MediaItem = {
 const initialItems: MediaItem[] = [
   {
     id: "mr-robot",
-    title: "Mr. Robot",
+    title: "r. Robot",
     type: "Series",
     year: "2015",
     poster: "https://placehold.co/400x600/0B1528/38BDF8?text=Mr.+Robot",
