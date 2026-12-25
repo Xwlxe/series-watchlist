@@ -27,7 +27,7 @@ const initialItems: MediaItem[] = [
   },
   {
     id: "dexter",
-    title: "dexter",
+    title: "dexteS",
     type: "Series",
     year: "2006",
     poster: "https://placehold.co/400x600/0B1528/38BDF8?text=Dexter",
