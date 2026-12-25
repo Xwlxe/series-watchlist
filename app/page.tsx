@@ -27,7 +27,7 @@ const initialItems: MediaItem[] = [
   },
   {
     id: "dexter",
-    title: "dexteq",
+    title: "Dexterq",
     type: "Series",
     year: "2006",
     poster: "https://placehold.co/400x600/0B1528/38BDF8?text=Dexter",
@@ -69,7 +69,7 @@ export default function SeriesPage() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setItems(parsed);
+          setItems(parsed.map((item: MediaItem) => item?.id === "dexter" ? { ...item, title: initialItems.find((entry) => entry.id === item.id)?.title ?? item.title } : item));
         }
       }
     } catch {
