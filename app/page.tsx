@@ -133,7 +133,7 @@ export default function SeriesPage() {
         {/* الشريط العلوي بنفس ستايل DETROIT */}
         <div className="flex items-center justify-between mb-6 text-xs">
           <Link
-            href="http://localhost:3000/"
+            href="https://main-interface.vercel.app/"
             className="flex items-center gap-2 bg-[#0B1528]/90 hover:bg-[#112240] border border-[#1E3A8A] hover:border-[#38BDF8] px-3.5 py-1.5 rounded-full text-slate-200 hover:text-[#38BDF8] transition-colors"
           >
             <span> ← Back to Main </span>
