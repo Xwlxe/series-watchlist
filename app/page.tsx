@@ -6,7 +6,7 @@ import Link from "next/link";
 type MediaItem = {
   id: string;
   title: string;
-  type: "Series" | "Movie";
+  type: "Sries" | "Movie";
   year: string;
   poster: string;
   rating: number;
