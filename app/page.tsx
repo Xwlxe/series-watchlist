@@ -3,17 +3,27 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
+// يحدد هذا النوع شكل كل عنصر في القائمة؛ استخدامه يساعد TypeScript على اكتشاف القيم غير المتوافقة.
 type MediaItem = {
+  // معرّف ثابت يُستخدم لمطابقة العنصر وتحديده، حتى لو تغيّر عنوانه الظاهر.
   id: string;
+  // الاسم الذي يظهر للمستخدم في البطاقة ولوحة التعديل.
   title: string;
+  // نوع المحتوى محصور في هاتين القيمتين لتسهيل التصفية.
   type: "Series" | "Movie";
+  // سنة إصدار المحتوى كما تُعرض ضمن بياناته.
   year: string;
+  // رابط صورة الغلاف التي تظهر في البطاقة.
   poster: string;
+  // تقييم رقمي من صفر إلى خمس نجوم.
   rating: number;
+  // نص حر لتسجيل وقت المشاهدة؛ قد يبقى فارغاً قبل إدخاله.
   watchedDate: string;
+  // ملاحظات شخصية عن العمل، وتبقى سلسلة فارغة إذا لم تُكتب.
   notes: string;
 };
 
+// بيانات البداية الافتراضية: تُستخدم في أول زيارة، وعند غياب البيانات الصالحة في التخزين.
 const initialItems: MediaItem[] = [
   {
     id: "mr-robot",
@@ -57,37 +67,52 @@ const initialItems: MediaItem[] = [
   },
 ];
 
+// مكوّن الصفحة الرئيسي: يجمع البيانات، حالة التفاعل، وعرض القائمة ولوحة التعديل.
 export default function SeriesPage() {
+  // حالة القائمة المعروضة؛ تبدأ بنسخة البيانات الافتراضية ثم تُحمّل البيانات المحفوظة.
   const [items, setItems] = useState<MediaItem[]>(initialItems);
+  // معرّف البطاقة المفتوحة للتعديل؛ null يعني أنه لا توجد بطاقة محددة.
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // يحدد نوع العناصر الظاهرة في الشبكة: الكل أو المسلسلات أو الأفلام.
   const [filter, setFilter] = useState<"All" | "Series" | "Movie">("All");
+  // يمنع الحفظ قبل انتهاء محاولة القراءة الأولى من localStorage.
   const [loaded, setLoaded] = useState(false);
 
+  // عند فتح الصفحة، اقرأ القائمة السابقة من تخزين هذا المتصفح مرة واحدة.
   useEffect(() => {
     try {
+      // localStorage يخزن نصوصاً؛ لذلك تُقرأ القيمة ثم تُحوّل من JSON أدناه.
       const saved = localStorage.getItem("my-watchlist-v1");
       if (saved) {
         const parsed = JSON.parse(saved);
+        // لا نستبدل بيانات البداية ببيانات فارغة أو ببنية ليست قائمة.
         if (Array.isArray(parsed) && parsed.length > 0) {
+          // ترحيل توافق قديم: إذا وُجد العنصر ذو المعرّف dexter، نأخذ عنوانه الحالي من بيانات البداية.
+          // تُحفظ بقية خصائص العنصر كما هي، ويظل المعرّف dexter دون تغيير.
           setItems(parsed.map((item: MediaItem) => item?.id === "dexter" ? { ...item, title: initialItems.find((entry) => entry.id === item.id)?.title ?? item.title } : item));
         }
       }
     } catch {
+      // إذا تعذّر فك JSON أو الوصول إلى التخزين، نرجع إلى القائمة الافتراضية.
       setItems(initialItems);
     }
+    // بعد اكتمال القراءة (أو التعامل مع خطئها) يصبح حفظ التغييرات آمناً.
     setLoaded(true);
   }, []);
 
+  // كلما تغيرت القائمة بعد التحميل، حوّلها إلى JSON واحفظها تلقائياً في المتصفح.
   useEffect(() => {
     if (loaded) {
       try {
         localStorage.setItem("my-watchlist-v1", JSON.stringify(items));
       } catch {
+        // قد يكون التخزين معطلاً أو ممتلئاً؛ تجاهل الخطأ كي لا تتعطل الصفحة.
         // تجاهل خطأ التخزين المحلي إذا لم يكن متاحاً
       }
     }
   }, [items, loaded]);
 
+  // حدّث خاصية واحدة للعنصر المطلوب مع إنشاء قائمة وكائن جديدين (تحديث غير مباشر للحالة).
   const updateItem = (
     id: string,
     field: keyof MediaItem,
@@ -98,6 +123,7 @@ export default function SeriesPage() {
     );
   };
 
+  // حوّل موضع المؤشر إلى إحداثيات داخل البطاقة لتتبعهما هالة الإضاءة في CSS.
   const handleCardMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -106,12 +132,15 @@ export default function SeriesPage() {
     e.currentTarget.style.setProperty("--spot-y", `${y}px`);
   };
 
+  // جهّز القائمة المرئية وفق نوع التصفية الحالي، من دون تعديل القائمة الأصلية.
   const filteredItems = items.filter((item) =>
     filter === "All" ? true : item.type === filter
   );
 
+  // ابحث في القائمة الكاملة عن العنصر المفتوح، أو استخدم null إذا لم يوجد اختيار.
   const selectedItem = items.find((item) => item.id === selectedId) || null;
 
+  // يبدأ JSX من الغلاف العام، ثم تُبنى الأقسام داخله بحسب حالة React الحالية.
   return (
     <main
       dir="ltr"
@@ -123,6 +152,7 @@ export default function SeriesPage() {
       }}
       className="relative min-h-screen cyber-grid text-white text-left px-6 py-10 overflow-hidden"
     >
+      {/* هالة خلفية للزينة فقط؛ aria-hidden وpointer-events-none يمنعانها من تعطيل التفاعل. */}
       {/* هالة إضاءة خلفية متحركة بنفس أسلوب DETROIT */}
       <div
         aria-hidden="true"
@@ -130,6 +160,7 @@ export default function SeriesPage() {
       />
 
       <div className="relative z-10 max-w-5xl mx-auto">
+        {/* يحتوي هذا الشريط على رابط الرجوع وشارة توضح أن البيانات محفوظة محلياً. */}
         {/* الشريط العلوي بنفس ستايل DETROIT */}
         <div className="flex items-center justify-between mb-6 text-xs">
           <Link
@@ -145,6 +176,7 @@ export default function SeriesPage() {
           </div>
         </div>
 
+        {/* قسم التعريف يعرض اسم الصفحة ونصيحة الاستخدام، ثم أزرار التصفية. */}
         {/* بطاقة الهيدر العلوية بنفس طابع بانر DETROIT */}
         <header className="relative overflow-hidden bg-[#0B1528]/90 border border-[#1E3A8A] rounded-2xl p-6 mb-10 backdrop-blur-sm">
           <div
@@ -174,6 +206,7 @@ export default function SeriesPage() {
               </div>
             </div>
 
+            {/* لكل زر قيمة ثابتة؛ الضغط يبدّل الفلتر ويغلق أي محرر مفتوح. */}
             {/* أزرار الفلترة بأسلوب أزرار DETROIT */}
             <div className="flex items-center gap-2 shrink-0">
               {(["All", "Series", "Movie"] as const).map((tab) => {
@@ -200,6 +233,7 @@ export default function SeriesPage() {
           </div>
         </header>
 
+        {/* هذا العداد يعتمد على filteredItems، لذلك يتغير مباشرة مع الفلتر. */}
         {/* عنوان القسم وعدد العناصر بنفس أسلوب Main Sections */}
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-[#38BDF8]">Watchlist</h2>
@@ -208,6 +242,7 @@ export default function SeriesPage() {
           </span>
         </div>
 
+        {/* map يرسم بطاقة لكل عنصر ظاهر؛ الضغط على البطاقة يحددها أو يلغي تحديدها. */}
         {/* شبكة البطاقات بتوازن بصري يشبه بطاقات DETROIT */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {filteredItems.map((item) => {
@@ -230,6 +265,7 @@ export default function SeriesPage() {
                     : "border-[#1E3A8A] hover:border-[#38BDF8]"
                 }`}
               >
+                {/* القيمتان --spot-x و--spot-y تربطان موضع المؤشر بتأثير الإضاءة داخل البطاقة. */}
                 {/* توهج يتبع مؤشر الماوس داخل البطاقة */}
                 <div
                   aria-hidden="true"
@@ -279,6 +315,7 @@ export default function SeriesPage() {
           })}
         </div>
 
+        {/* يظهر المحرر عند اختيار بطاقة؛ تحديث أي حقل يغيّر items ثم يحفظه التأثير السابق. */}
         {/* اللوح السفلي للتقييم، تاريخ المشاهدة، والملاحظات */}
         {selectedItem && (
           <div className="mt-8 bg-[#0B1528]/95 border border-[#38BDF8]/60 rounded-2xl p-6 backdrop-blur-sm">
@@ -307,6 +344,7 @@ export default function SeriesPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* يحوّل التغيير النص إلى رقم ثم يضمن بقاء التقييم بين 0 و5. */}
               <div>
                 <label className="block text-xs text-sky-300 mb-1.5">
                   Rating (0 to 5)
@@ -328,6 +366,7 @@ export default function SeriesPage() {
                 />
               </div>
 
+              {/* يخزّن تاريخ المشاهدة كسلسلة نصية بدلاً من فرض تنسيق تاريخ محدد. */}
               <div>
                 <label className="block text-xs text-sky-300 mb-1.5">
                   When did you watch it?
@@ -344,6 +383,7 @@ export default function SeriesPage() {
               </div>
             </div>
 
+            {/* حقل متعدد الأسطر للملاحظات، ويرتبط مباشرة بحالة العنصر المحدد. */}
             <div className="mt-4">
               <label className="block text-xs text-sky-300 mb-1.5">
                 Notes

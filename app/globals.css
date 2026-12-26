@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
+/* استيراد Tailwind يوفّر أصناف التنسيق المستخدمة في مكوّنات الصفحة. */
 :root {
   --background: #ffffff;
   --foreground: #171717;
 }
 
+/* ربط متغيرات الألوان والخطوط العامة بأسماء يفهمها نظام السمات في Tailwind. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -12,6 +14,7 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* عند تفضيل النظام للوضع الداكن، تُستبدل ألوان الخلفية والنص العامة فقط. */
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
@@ -19,6 +22,7 @@
   }
 }
 
+/* قواعد أساسية مشتركة لكل الصفحات؛ يمكن للأصناف المحلية تخصيصها لاحقاً. */
 body {
   background: var(--background);
   color: var(--foreground);
